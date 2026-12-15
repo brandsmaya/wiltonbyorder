@@ -1,0 +1,453 @@
+/* The header's logo rule sizes the Wilton logo; customer logos keep their own size. */
+.customerLogo {
+  width: auto !important;
+  height: auto !important;
+  max-width: 150px;
+  max-height: 50px;
+}
+
+.logoPlaceholder {
+  display: block;
+  width: 150px;
+  height: 50px;
+}
+
+.iconActive,
+.iconActive:hover {
+  color: var(--color-accent);
+}
+
+.menuLink {
+  display: block;
+  padding: 10px 16px;
+  font-size: 15px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.menuLink:hover {
+  background: #f3f3f3;
+}
+
+/* ---------- My Library ---------- */
+.caption {
+  margin-top: 9px;
+  text-align: center;
+}
+
+.captionName {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #555555;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.captionSource {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.libraryContent {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 39px 48px;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--color-accent-hover);
+}
+
+/* ---------- My Account ---------- */
+.account {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1140px;
+  margin: 36px auto 60px;
+  padding: 0 24px;
+}
+
+.accountCol {
+  padding: 32px clamp(20px, 4.5vw, 90px) 12px;
+}
+
+.accountCol + .accountCol {
+  border-left: 1px solid #8c8c8c;
+}
+
+.accountTitle {
+  margin-bottom: 40px;
+  text-align: center;
+  font-size: 37px;
+  font-weight: 400;
+  color: #1c2840;
+}
+
+.field + .field {
+  margin-top: 22px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 16px;
+  color: #1c2840;
+}
+
+.input {
+  width: 100%;
+  height: 50px;
+  padding: 0 17px;
+  border: 1px solid #8c8c8c;
+  border-radius: 6px;
+  background: #f4f4f4;
+  font: inherit;
+  font-size: 17px;
+  color: #333333;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(217, 149, 94, 0.2);
+  background: #ffffff;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.fieldError {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+.drop {
+  width: 100%;
+  min-height: 195px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid #8c8c8c;
+  border-radius: 6px;
+  background: #f4f4f4;
+  font: inherit;
+  color: #555555;
+  text-align: center;
+  cursor: pointer;
+}
+
+.drop:hover,
+.dropActive {
+  border-color: var(--color-accent);
+  background: #fbf5ef;
+}
+
+.drop:focus-visible {
+  outline: 3px solid rgba(217, 149, 94, 0.4);
+  outline-offset: 2px;
+}
+
+.dropIcon {
+  color: var(--color-accent);
+}
+
+.dropTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dropText {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.logoPreview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border: 1px dashed #c9c9c9;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.logoPreview img {
+  max-width: 150px;
+  max-height: 50px;
+}
+
+.linkButton {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-accent-hover);
+  cursor: pointer;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.primary {
+  width: 100%;
+  height: 52px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.note {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.noteError {
+  background: #fdecea;
+  color: var(--color-error);
+}
+
+.noteSuccess {
+  background: #e8f3ea;
+  color: var(--color-success);
+}
+
+@media (max-width: 899px) {
+  .account {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+
+  .accountCol {
+    padding: 24px 0;
+  }
+
+  .accountCol + .accountCol {
+    border-left: 0;
+    border-top: 1px solid #8c8c8c;
+  }
+
+  .accountTitle {
+    margin-bottom: 24px;
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .libraryContent {
+    padding: 20px 24px 40px;
+  }
+}
+
+@media (max-width: 599px) {
+  .libraryContent {
+    padding: 18px 16px 32px;
+  }
+}
+
+/* ---------- My Library: Designs | Sample Requests ---------- */
+.menuSubLink {
+  padding-left: 32px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.libraryTabs {
+  display: flex;
+  gap: 28px;
+  margin: 18px 0 22px;
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.libraryTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -1px;
+  padding: 0 2px 10px;
+  border-bottom: 3px solid transparent;
+  font-size: 16px;
+  font-weight: 700;
+  color: #777777;
+  text-decoration: none;
+}
+
+.libraryTab:hover {
+  color: #333333;
+}
+
+.libraryTabActive,
+.libraryTabActive:hover {
+  border-bottom-color: var(--color-accent);
+  color: #1c2840;
+}
+
+.tabCount {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 11px;
+  background: #eeeeee;
+  text-align: center;
+  font-size: 12px;
+  color: #666666;
+}
+
+.libraryTabActive .tabCount {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.sampleRow {
+  grid-template-columns: 72px minmax(0, 1fr) 120px 190px;
+}
+
+.sampleTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1c2840;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* Status card with a three-step tracker */
+.statusCard {
+  max-width: 720px;
+  margin-top: 18px;
+  padding: 18px 22px;
+  border: 1px solid #e2e2e2;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.statusCardCancelled {
+  background: #f6f6f6;
+}
+
+.tracker {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.tracker li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* Line between dots */
+.tracker li + li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #dddddd;
+  z-index: 0;
+}
+
+.tracker li.stepDone + li.stepDone::before {
+  background: var(--color-accent);
+}
+
+.stepDot {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #cccccc;
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  color: #999999;
+}
+
+.stepDone .stepDot {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.stepCurrent .stepDot {
+  box-shadow: 0 0 0 4px rgba(217, 149, 94, 0.25);
+}
+
+.stepLabel {
+  font-size: 14px;
+  color: #888888;
+}
+
+.stepDone .stepLabel {
+  color: #444444;
+}
+
+.stepCurrent .stepLabel {
+  font-weight: 700;
+  color: #1c2840;
+}
+
+.statusHeadline {
+  font-size: 15px;
+}
+
+.statusText {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 14px;
+  color: #555555;
+}
+
+.statusCardCancelled .statusText {
+  margin-top: 8px;
+  text-align: left;
+}
+
+@media (max-width: 1023px) {
+  .sampleRow {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+  }
+}

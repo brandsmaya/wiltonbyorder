@@ -1,0 +1,109 @@
+.list {
+  list-style: none;
+}
+
+.header,
+.row {
+  display: grid;
+  grid-template-columns: minmax(200px, 30%) 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 0 8px;
+}
+
+.header {
+  margin-top: 30px;
+  padding-bottom: 18px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c2840;
+}
+
+.row {
+  min-height: 64px;
+  border-top: 1px solid #dddddd;
+}
+
+.row:nth-child(even) {
+  background: #fafafa;
+}
+
+.nameCell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #333333;
+  min-width: 0;
+}
+
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.initial {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #646464;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.rowInactive .initial {
+  background: #bdbdbd;
+}
+
+.rowInactive .nameCell {
+  color: #777777;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.srHeader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@media (max-width: 599px) {
+  .header {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name actions"
+      "status actions";
+    gap: 6px 12px;
+    padding: 12px 4px;
+  }
+
+  .nameCell {
+    grid-area: name;
+  }
+
+  .statusCell {
+    grid-area: status;
+    padding-left: 52px;
+  }
+
+  .actionsCell {
+    grid-area: actions;
+  }
+}

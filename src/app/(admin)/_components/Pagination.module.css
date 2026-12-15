@@ -1,0 +1,51 @@
+/* ---------- Pagination ---------- */
+.pagination {
+  margin-top: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.pageList {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pageItem {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e6e6e6;
+  border-radius: 2px;
+  font-size: 15px;
+  color: #555555;
+  text-decoration: none;
+  background: #ffffff;
+}
+
+a.pageItem:hover {
+  border-color: #bdbdbd;
+}
+
+.pageItemActive {
+  background: #646464;
+  border-color: #646464;
+  color: #ffffff;
+}
+
+.pageArrow {
+  color: var(--color-accent);
+}
+
+.pageDisabled {
+  color: #d0d0d0;
+}
+
+.pageGap {
+  color: #c4c4c4;
+}
+

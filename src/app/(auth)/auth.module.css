@@ -1,0 +1,263 @@
+/* ---------- Page shell ---------- */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 90px 16px;
+  background-color: #c9c9c6;
+  background-image: url("/images/pattern.png");
+  background-repeat: repeat;
+  background-size: 112px 90px;
+}
+
+.card {
+  display: flex;
+  width: 100%;
+  max-width: 538px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 17px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* ---------- Left (form) column ---------- */
+.formColumn {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 58px 44px 24px;
+  text-align: center;
+}
+
+.logo {
+  width: 208px;
+  height: auto;
+}
+
+.title {
+  margin-top: 54px;
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 400;
+  color: var(--color-heading);
+  letter-spacing: -0.2px;
+}
+
+.intro {
+  margin-top: 36px;
+  max-width: 370px;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--color-text);
+}
+
+.form {
+  width: 100%;
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.formTight {
+  margin-top: 20px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.field + .field {
+  margin-top: 16px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: 0 21px;
+  font-size: 15px;
+  color: var(--color-text);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.input::placeholder {
+  color: #5a5a5a;
+}
+
+.input:focus {
+  background: #ffffff;
+  border-color: #333333;
+  box-shadow: 0 0 0 3px rgba(99, 99, 99, 0.18);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.button {
+  margin-top: 73px;
+  height: 62px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-button);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.buttonTight {
+  margin-top: 51px;
+}
+
+.button:hover {
+  background: var(--color-button-hover);
+}
+
+.button:focus-visible {
+  outline: 3px solid rgba(99, 99, 99, 0.35);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.link {
+  margin-top: 19px;
+  font-size: 16px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  text-decoration: underline;
+}
+
+.message {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.success {
+  color: var(--color-success);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 58px;
+  max-width: 440px;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--color-text);
+}
+
+.footer a {
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Right (image) column ---------- */
+.imageColumn {
+  display: none;
+  position: relative;
+  flex: 0 0 625px;
+  height: 646px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 599px) {
+  .page {
+    padding: 92px 16px;
+    align-items: flex-start;
+  }
+
+  .card {
+    border-radius: 28px;
+  }
+
+  .formColumn {
+    padding: 22px 12px 24px;
+  }
+
+  .title {
+    margin-top: 40px;
+  }
+
+  .form {
+    margin-top: 40px;
+  }
+
+  .input {
+    height: 64px;
+  }
+
+  .button {
+    margin-top: 40px;
+  }
+
+  .footer {
+    padding-top: 48px;
+  }
+}
+
+/* ---------- Desktop: show image ---------- */
+@media (min-width: 1200px) {
+  .card {
+    max-width: 1178px;
+  }
+
+  .formColumn {
+    padding-left: 51px;
+    padding-right: 52px;
+  }
+
+  .input {
+    height: 64px;
+  }
+
+  .button {
+    margin-top: 40px;
+  }
+
+  .imageColumn {
+    display: block;
+  }
+}

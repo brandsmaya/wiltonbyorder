@@ -1,0 +1,131 @@
+.tableWrap {
+  margin-top: 26px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.table th {
+  padding: 0 0 25px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c2840;
+  white-space: nowrap;
+}
+
+.table td {
+  height: 48px;
+  padding: 0;
+  border-top: 1px solid #dddddd;
+  font-size: 15px;
+  color: #333333;
+  vertical-align: middle;
+}
+
+.colName {
+  width: 15%;
+  min-width: 160px;
+}
+
+.colHex {
+  width: 20%;
+  min-width: 220px;
+}
+
+.colActions {
+  width: 120px;
+  text-align: right;
+}
+
+.hexCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rowInactive td {
+  color: #777777;
+}
+
+/* Phones: each row becomes a two-line card instead of a wide table. */
+@media (max-width: 639px) {
+  .tableWrap {
+    overflow: visible;
+  }
+
+  .table {
+    min-width: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name actions"
+      "hex status";
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 0;
+    border-top: 1px solid #dddddd;
+  }
+
+  .table td {
+    height: auto;
+    border-top: 0;
+  }
+
+  .table td:nth-child(1) {
+    grid-area: name;
+    font-weight: 700;
+  }
+
+  .table td:nth-child(2) {
+    grid-area: hex;
+  }
+
+  .table td:nth-child(3) {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .table td:nth-child(4) {
+    grid-area: actions;
+    width: auto;
+  }
+
+  .colName,
+  .colHex {
+    min-width: 0;
+  }
+
+  .swatch {
+    width: 28px;
+    height: 28px;
+  }
+}
