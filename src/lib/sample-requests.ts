@@ -191,7 +191,7 @@ export async function listSampleRequests({
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
   const rows = await SampleRequest.find(filter)
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .skip((current - 1) * pageSize)
     .limit(pageSize)
     .lean<Lean[]>();

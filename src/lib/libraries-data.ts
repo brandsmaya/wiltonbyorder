@@ -22,7 +22,7 @@ const toLibrary = (l: LibraryLean): LibraryItem => ({
 export async function listLibraries({ activeOnly = false } = {}): Promise<LibraryItem[]> {
   await connectDB();
   const rows = await Library.find(activeOnly ? { active: true } : {})
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: -1, _id: -1 })
     .lean<LibraryLean[]>();
   return rows.map(toLibrary);
 }

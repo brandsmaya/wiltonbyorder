@@ -34,8 +34,7 @@ const toAccount = (u: AccountLean): AccountItem => ({
 export async function listAccounts(): Promise<AccountItem[]> {
   await connectDB();
   const rows = await User.find({ role: "customer" })
-    .sort({ name: 1, email: 1 })
-    .collation({ locale: "en", strength: 2 })
+    .sort({ createdAt: -1, _id: -1 })
     .lean<AccountLean[]>();
   return rows.map(toAccount);
 }

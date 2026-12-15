@@ -43,7 +43,7 @@ export async function loadCustomer(userId: string): Promise<Customer | null> {
   if (!u || u.role !== "customer" || u.active === false) return null;
 
   const libs = await Library.find({ _id: { $in: u.libraries ?? [] }, active: true })
-    .sort({ createdAt: 1 })
+    .sort({ createdAt: -1, _id: -1 })
     .lean<{ _id: unknown; name: string; slug: string }[]>();
 
   return {

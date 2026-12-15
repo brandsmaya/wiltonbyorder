@@ -69,7 +69,7 @@ export async function getDesigns({
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
   const rows = await DesignModel.find(filter)
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .skip((current - 1) * pageSize)
     .limit(pageSize)
     .select({ name: 1, number: 1, renderFileId: 1, width: 1, height: 1 })

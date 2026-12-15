@@ -56,7 +56,7 @@ export async function listUserDesigns(ownerId: string, { page = 1, pageSize = 12
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
   const rows = await UserDesign.find(filter)
-    .sort({ updatedAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .skip((current - 1) * pageSize)
     .limit(pageSize)
     .select({ name: 1, sourceNumber: 1, renderFileId: 1, width: 1, height: 1 })

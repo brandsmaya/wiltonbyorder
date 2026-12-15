@@ -48,7 +48,7 @@ const toColor = (c: ColorLean): ColorItem => ({
 
 export async function listColorCategories(): Promise<ColorCategoryItem[]> {
   await connectDB();
-  const rows = await ColorCategory.find().sort({ createdAt: 1 }).lean<CategoryLean[]>();
+  const rows = await ColorCategory.find().sort({ createdAt: -1, _id: -1 }).lean<CategoryLean[]>();
   return rows.map(toCategory);
 }
 
@@ -68,8 +68,7 @@ export async function listColors({
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
   const rows = await Color.find()
-    .sort({ name: 1, code: 1 })
-    .collation({ locale: "en", strength: 2 })
+    .sort({ createdAt: -1, _id: -1 })
     .skip((current - 1) * pageSize)
     .limit(pageSize)
     .lean<ColorLean[]>();
