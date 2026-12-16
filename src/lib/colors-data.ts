@@ -59,15 +59,40 @@ export async function getColorCategory(id: string): Promise<ColorCategoryItem | 
   return row ? toCategory(row) : null;
 }
 
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Letters that also match their accented forms, so "creme" finds "Crème". */
+const ACCENTS: Record<string, string> = { a: "aàáâäã", e: "eèéêë", i: "iìíîï", o: "oòóôöõ", u: "uùúûü", c: "cç", n: "nñ" };
+const accentInsensitive = (s: string) =>
+  [...s].map((ch) => (ACCENTS[ch.toLowerCase()] ? `[${ACCENTS[ch.toLowerCase()]}]` : escapeRe(ch))).join("");
+
+/**
+ * Search by name or Pantone code. Codes match however they are typed:
+ * "11-0617", "110617", "11 0617" or "11-0617 TCX" all find 11-0617 TCX.
+ */
+function colorSearchFilter(q: string) {
+  const text = q.trim().replace(/\s+/g, " ");
+  if (!text) return {};
+  const digits = text.replace(/tcx/gi, "").replace(/[\s-]/g, "");
+  const code = /^\d+$/.test(digits) ? new RegExp(digits.split("").join("-?")) : new RegExp(escapeRe(text), "i");
+  return { $or: [{ name: new RegExp(accentInsensitive(text), "i") }, { code }] };
+}
+
 export async function listColors({
   page = 1,
   pageSize = 40,
-}: { page?: number; pageSize?: number } = {}) {
+  q = "",
+  categoryId = "",
+}: { page?: number; pageSize?: number; q?: string; categoryId?: string } = {}) {
   await connectDB();
-  const total = await Color.countDocuments();
+  const filter = {
+    ...colorSearchFilter(q.slice(0, 100)),
+    ...(categoryId && isValidObjectId(categoryId) ? { categories: categoryId } : {}),
+  };
+  const total = await Color.countDocuments(filter);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, page), pageCount);
-  const rows = await Color.find()
+  const rows = await Color.find(filter)
     .sort({ createdAt: -1, _id: -1 })
     .skip((current - 1) * pageSize)
     .limit(pageSize)

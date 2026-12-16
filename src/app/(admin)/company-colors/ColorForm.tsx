@@ -7,9 +7,14 @@ import CategoryMultiSelect from "../_components/CategoryMultiSelect";
 import { ColorPreview, FormActions, HexField, StatusToggle, TextField } from "../_components/FormParts";
 import ui from "../ui.module.css";
 
-type Props = { color?: ColorItem; categories: ColorCategoryItem[] };
+type Props = {
+  color?: ColorItem;
+  categories: ColorCategoryItem[];
+  /** The list to go back to (keeps the admin's search). */
+  returnTo?: string;
+};
 
-export default function ColorForm({ color, categories }: Props) {
+export default function ColorForm({ color, categories, returnTo = "/company-colors" }: Props) {
   const isEdit = !!color;
   const [state, action, pending] = useActionState<SaveState, FormData>(
     saveColor.bind(null, color?.id ?? null),
@@ -24,6 +29,7 @@ export default function ColorForm({ color, categories }: Props) {
   return (
     <div className={ui.formWrap}>
       <form className={ui.formCard} action={action} noValidate>
+        <input type="hidden" name="returnTo" value={returnTo} />
         <h1 className={ui.formTitle}>{isEdit ? "Edit Color" : "Add Color"}</h1>
         <ColorPreview hex={hex} />
         <HexField
@@ -66,7 +72,7 @@ export default function ColorForm({ color, categories }: Props) {
             {state.message}
           </p>
         )}
-        <FormActions cancelHref="/company-colors" pending={pending} />
+        <FormActions cancelHref={returnTo} pending={pending} />
       </form>
     </div>
   );

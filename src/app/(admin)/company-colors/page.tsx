@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { deleteColor } from "@/lib/color-actions";
-import { listColors } from "@/lib/colors-data";
+import { Suspense } from "react";
+import { listColorCategories, listColors } from "@/lib/colors-data";
 import DeleteButton from "../_components/DeleteButton";
 import { PencilIcon, PlusCircleIcon } from "../_components/icons";
 import Pagination from "../_components/Pagination";
 import ui from "../ui.module.css";
+import ColorSearch from "./ColorSearch";
 import styles from "./colors.module.css";
 
 export const metadata: Metadata = { title: "Company Colors · Wilton Weavers" };
@@ -14,8 +16,26 @@ export const metadata: Metadata = { title: "Company Colors · Wilton Weavers" };
 export default async function CompanyColorsPage({ searchParams }: PageProps<"/company-colors">) {
   await requireAdmin();
   const sp = await searchParams;
-  const pageParam = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
-  const { colors, page, pageCount } = await listColors({ page: pageParam });
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+  const pageParam = Number(one(sp.page)) || 1;
+  const q = one(sp.q).trim();
+  const categoryId = one(sp.category);
+  const [{ colors, total, page, pageCount }, categories] = await Promise.all([
+    listColors({ page: pageParam, q, categoryId }),
+    listColorCategories(),
+  ]);
+  const filtering = !!(q || categoryId);
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
+
+  // This list's own address, so Edit → Save/Cancel comes back to the same results.
+  const listHref = (p: number) => {
+    const u = new URLSearchParams();
+    if (q) u.set("q", q);
+    if (categoryId) u.set("category", categoryId);
+    if (p > 1) u.set("page", String(p));
+    return `/company-colors${u.size ? `?${u}` : ""}`;
+  };
+  const back = encodeURIComponent(listHref(page));
 
   return (
     <section className={ui.page}>
@@ -26,7 +46,28 @@ export default async function CompanyColorsPage({ searchParams }: PageProps<"/co
         </Link>
       </div>
 
-      {colors.length === 0 ? (
+      <Suspense>
+        <ColorSearch categories={categories} />
+      </Suspense>
+      <p className={styles.resultCount} role="status">
+        {filtering ? (
+          <>
+            {total} colour{total === 1 ? "" : "s"}
+            {q && <> matching “{q}”</>}
+            {categoryName && <> in {categoryName}</>}
+          </>
+        ) : (
+          <>{total} colours</>
+        )}
+      </p>
+
+      {colors.length === 0 && filtering ? (
+        <div className={ui.empty}>
+          No colours match your search.
+          <br />
+          Try part of the name, or the code without TCX (e.g. 16-1325).
+        </div>
+      ) : colors.length === 0 ? (
         <div className={ui.empty}>
           No company colours yet.
           <br />
@@ -50,7 +91,7 @@ export default async function CompanyColorsPage({ searchParams }: PageProps<"/co
                 <p className={styles.code}>{c.code}</p>
                 <div className={styles.actions}>
                   <Link
-                    href={`/company-colors/${c.id}/edit`}
+                    href={`/company-colors/${c.id}/edit?back=${back}`}
                     className={ui.iconAction}
                     aria-label={`Edit ${c.name}`}
                   >
@@ -74,7 +115,7 @@ export default async function CompanyColorsPage({ searchParams }: PageProps<"/co
         <Pagination
           page={page}
           pageCount={pageCount}
-          hrefForPage={(p) => (p > 1 ? `/company-colors?page=${p}` : "/company-colors")}
+          hrefForPage={listHref}
         />
       )}
     </section>

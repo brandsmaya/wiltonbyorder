@@ -88,6 +88,12 @@ export async function deleteColorCategory(id: string): Promise<{ ok: boolean; me
 /* Company colours                                                     */
 /* ------------------------------------------------------------------ */
 
+/** Only our own colour list pages (keeps search, filter and page). */
+function colorsReturnUrl(value: FormDataEntryValue | null) {
+  const url = typeof value === "string" ? value : "";
+  return /^\/company-colors(\?[^\s]*)?$/.test(url) ? url : "/company-colors";
+}
+
 export async function saveColor(
   id: string | null,
   _prev: SaveState,
@@ -137,7 +143,7 @@ export async function saveColor(
   }
 
   revalidatePath("/company-colors", "layout");
-  redirect("/company-colors");
+  redirect(colorsReturnUrl(formData.get("returnTo")));
 }
 
 export async function deleteColor(id: string): Promise<{ ok: boolean; message?: string }> {
