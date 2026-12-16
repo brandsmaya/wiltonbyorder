@@ -316,3 +316,17 @@
     padding: 8px;
   }
 }
+
+.roomCaption {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #444444;
+  text-align: center;
+}
+
+.roomCaption span {
+  font-weight: 400;
+  color: var(--color-muted);
+}

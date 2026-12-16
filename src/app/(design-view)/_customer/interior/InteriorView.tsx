@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FALLBACK_PIXELS_PER_METRE, ROOMS, type Room } from "./rooms";
+import { FALLBACK_PIXELS_PER_METRE, ROOMS, type Room, floorSizeLabel } from "./rooms";
 import { type Texture, loadImage, makeTexture, renderRoom } from "./renderRoom";
 import styles from "./interior.module.css";
 
@@ -213,7 +213,7 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
                   type="button"
                   className={`${styles.roomButton} ${r.id === roomId ? styles.roomActive : ""}`}
                   aria-pressed={r.id === roomId}
-                  aria-label={r.name}
+                  aria-label={`${r.name}, floor ${floorSizeLabel(r)}`}
                   onClick={() => {
                     setRoomId(r.id);
                     setZoom(1);
@@ -225,6 +225,9 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
                   ) : (
                     <span className={styles.thumbLoading} style={{ aspectRatio: `${r.width} / ${r.height}` }} />
                   )}
+                  <span className={styles.roomCaption}>
+                    {r.name} <span>· floor {floorSizeLabel(r)}</span>
+                  </span>
                 </button>
               </li>
             ))}
