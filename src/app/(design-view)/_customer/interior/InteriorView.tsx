@@ -1,8 +1,24 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FALLBACK_PIXELS_PER_METRE, ROOMS, type Room, floorSizeLabel } from "./rooms";
+import { FALLBACK_PIXELS_PER_METRE, ROOMS, floorSizeLabel } from "./rooms";
 import { type Texture, loadImage, makeTexture, renderRoom } from "./renderRoom";
+import {
+  type Area,
+  type Bends,
+  type Photo,
+  type Quad,
+  defaultQuad,
+  drawFurniture,
+  isSimpleOutline,
+  isValidQuad,
+  makeMask,
+  noBends,
+  outline,
+  readPhoto,
+  renderPhotoRoom,
+} from "./photoRoom";
+import YourRoomStage, { type StageMode } from "./YourRoomStage";
 import styles from "./interior.module.css";
 
 type Swatch = { hex: string; name: string; code: string };
@@ -18,12 +34,22 @@ type Props = {
   colors: Swatch[];
   /** Used in file names, e.g. the design number. */
   label: string;
-  onExit: () => void;
 };
 
 const PREVIEW_PX = 320; // the 1 m × 1 m preview box
+const YOUR_ROOM = "your-room";
+const BRUSH_SIZES = [
+  { label: "S", name: "Small", size: 18 },
+  { label: "M", name: "Medium", size: 36 },
+  { label: "L", name: "Large", size: 70 },
+];
+const MAX_UNDO = 15;
+const parseMetres = (v: string) => {
+  const n = Number(v.replace(",", "."));
+  return n >= 0.3 && n <= 50 ? n : null;
+};
 
-export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight, picks, colors, label, onExit }: Props) {
+export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight, picks, colors, label }: Props) {
   const picksNum = Number(picks) > 0 ? Number(picks) : null;
   const pxPerMetre = picksNum ?? FALLBACK_PIXELS_PER_METRE;
   const metresW = tileWidth / pxPerMetre;
@@ -38,7 +64,60 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
   const [working, setWorking] = useState<null | "download" | "share">(null);
 
   const assets = useRef<{ tex: Texture; rooms: Map<string, HTMLImageElement> } | null>(null);
-  const room = ROOMS.find((r) => r.id === roomId)!;
+  const [tex, setTex] = useState<Texture | null>(null);
+  const isYourRoom = roomId === YOUR_ROOM;
+  const room = ROOMS.find((r) => r.id === roomId) ?? null;
+
+  // "Your room": the customer's own photo. It stays on their device; nothing is uploaded.
+  const [photo, setPhoto] = useState<Photo | null>(null);
+  const [quad, setQuad] = useState<Quad>(defaultQuad);
+  const [bends, setBends] = useState<Bends>(noBends);
+  const [areaInput, setAreaInput] = useState({ width: "2", length: "3" });
+  const [mode, setMode] = useState<StageMode>("corners");
+  // Furniture brush: painted areas show the photo in front of the carpet.
+  const [mask, setMask] = useState<HTMLCanvasElement | null>(null);
+  const [maskVersion, setMaskVersion] = useState(0);
+  const [brushSize, setBrushSize] = useState(BRUSH_SIZES[1].size);
+  const [restore, setRestore] = useState(false);
+  const undo = useRef<ImageData[]>([]);
+  const [undoCount, setUndoCount] = useState(0);
+  const [yourThumb, setYourThumb] = useState<string | null>(null);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const areaWidth = parseMetres(areaInput.width);
+  const areaLength = parseMetres(areaInput.length);
+  const area: Area | null = areaWidth && areaLength ? { width: areaWidth, length: areaLength } : null;
+  const photoAspect = photo ? photo.width / photo.height : 1;
+  const quadOk = isValidQuad(quad, photoAspect) && isSimpleOutline(outline(quad, bends), photoAspect);
+
+  async function onPhotoChosen(file: File | undefined) {
+    if (!file) return;
+    setPhotoBusy(true);
+    setNote(null);
+    try {
+      const p = await readPhoto(file);
+      setPhoto(p);
+      setMask(makeMask(p));
+      undo.current = [];
+      setUndoCount(0);
+      setMaskVersion(0);
+      setQuad(defaultQuad());
+      setBends(noBends());
+      setMode("corners");
+      setRoomId(YOUR_ROOM);
+      setZoom(1);
+    } catch {
+      setNote("That photo couldn't be opened. Please use a JPEG or PNG photo.");
+    } finally {
+      setPhotoBusy(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  // Free the previous thumbnail when a new one replaces it.
+  useEffect(() => () => {
+    if (yourThumb) URL.revokeObjectURL(yourThumb);
+  }, [yourThumb]);
 
   // Load the rooms and the design, then draw every room (on screen size and as a thumbnail).
   useEffect(() => {
@@ -49,11 +128,13 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
         const [tile, ...roomImgs] = await Promise.all([loadImage(tileUrl), ...ROOMS.map((r) => loadImage(r.src))]);
         if (cancelled) return;
         // Sharpest the carpet gets: nearest floor, at full photo size.
-        const nearest = Math.max(...ROOMS.map((r) => (r.height - r.horizonY) / r.cameraHeight));
+        // (Customer photos are usually close-ups, so allow for at least 1000 px per metre.)
+        const nearest = Math.max(1000, ...ROOMS.map((r) => (r.height - r.horizonY) / r.cameraHeight));
         const scale = fileType === "svg" ? Math.min(4, Math.max(1, nearest / pxPerMetre)) : 1;
         const tex = makeTexture(tile, tileWidth, tileHeight, pxPerMetre, scale);
         const rooms = new Map(ROOMS.map((r, i) => [r.id, roomImgs[i]]));
         assets.current = { tex, rooms };
+        setTex(tex);
 
         for (const r of ROOMS) {
           // Give the browser a moment between rooms so the page stays responsive.
@@ -77,20 +158,28 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
   }, [tileUrl, fileType, tileWidth, tileHeight, pxPerMetre]);
 
   /** The current room at the photo's full size, as a JPEG. */
-  async function fullImage(r: Room): Promise<Blob> {
+  async function fullImage(): Promise<Blob> {
     const a = assets.current;
     if (!a) throw new Error("not ready");
-    const canvas = renderRoom(r, a.rooms.get(r.id)!, a.tex, r.width);
+    let canvas: HTMLCanvasElement | null = null;
+    if (isYourRoom) {
+      canvas = photo && area ? renderPhotoRoom(photo, quad, bends, area, a.tex, photo.width) : null;
+      if (canvas && photo) drawFurniture(canvas.getContext("2d")!, canvas.width, canvas.height, photo, mask);
+    } else if (room) {
+      canvas = renderRoom(room, a.rooms.get(room.id)!, a.tex, room.width);
+    }
+    if (!canvas) throw new Error("not ready");
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.92));
   }
 
-  const fileName = `${label.replace(/[^\w.-]+/g, "-")}-${room.id}.jpg`;
+  const roomName = isYourRoom ? "Your room" : room!.name;
+  const fileName = `${label.replace(/[^\w.-]+/g, "-")}-${roomId}.jpg`;
 
   async function download() {
     setWorking("download");
     setNote(null);
     try {
-      const blob = await fullImage(room);
+      const blob = await fullImage();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -108,10 +197,10 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
     setWorking("share");
     setNote(null);
     try {
-      const blob = await fullImage(room);
+      const blob = await fullImage();
       const file = new File([blob], fileName, { type: "image/jpeg" });
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `${label} · ${room.name}` });
+        await navigator.share({ files: [file], title: `${label} · ${roomName}` });
       } else if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
         // Clipboards take PNG images.
         const png = await createImageBitmap(blob).then((bmp) => {
@@ -143,14 +232,55 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
     return colors.filter((c) => (seen.has(c.hex) ? false : (seen.add(c.hex), true)));
   }, [colors]);
 
-  const current = views[roomId];
+  function onStroke(phase: "start" | "end") {
+    if (!mask) return;
+    if (phase === "start") {
+      undo.current.push(mask.getContext("2d")!.getImageData(0, 0, mask.width, mask.height));
+      if (undo.current.length > MAX_UNDO) undo.current.shift();
+      setUndoCount(undo.current.length);
+    } else {
+      setMaskVersion((v) => v + 1);
+    }
+  }
+
+  function undoStroke() {
+    const last = undo.current.pop();
+    if (!mask || !last) return;
+    mask.getContext("2d")!.putImageData(last, 0, 0);
+    setUndoCount(undo.current.length);
+    setMaskVersion((v) => v + 1);
+  }
+
+  function clearBrush() {
+    if (!mask) return;
+    onStroke("start");
+    mask.getContext("2d")!.clearRect(0, 0, mask.width, mask.height);
+    setMaskVersion((v) => v + 1);
+  }
+
+  // Space in the viewer, for fitting the customer's photo.
+  const [box, setBox] = useState({ width: 800, height: 600 });
+  useEffect(() => {
+    const el = viewer.current;
+    if (!el) return;
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      setBox({
+        width: Math.max(100, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
+        height: Math.max(100, el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)),
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const current = isYourRoom ? (photo && area && quadOk && tex ? { full: "", thumb: yourThumb ?? "" } : undefined) : views[roomId];
 
   return (
     <div className={`${styles.wrap} ${showRooms ? "" : styles.roomsHidden}`}>
       <aside className={styles.side}>
-        <button type="button" className={styles.exit} onClick={onExit}>
-          Exit Interior View <CloseCircleIcon />
-        </button>
         <div
           className={styles.metre}
           role="img"
@@ -231,10 +361,142 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
                 </button>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                className={`${styles.roomButton} ${isYourRoom ? styles.roomActive : ""}`}
+                aria-pressed={isYourRoom}
+                aria-label={photo ? "Your room, your own photo" : "Your room: take or upload a photo of your floor"}
+                disabled={photoBusy}
+                onClick={() => {
+                  if (!photo) fileInput.current?.click();
+                  else {
+                    setRoomId(YOUR_ROOM);
+                    setZoom(1);
+                  }
+                }}
+              >
+                {photo && yourThumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={yourThumb} alt="" style={{ aspectRatio: `${photo.width} / ${photo.height}` }} />
+                ) : (
+                  <span className={styles.yourRoomEmpty}>
+                    <CameraIcon />
+                    <span>{photoBusy ? "Opening photo…" : photo ? "Mark the floor" : "Take or upload a photo"}</span>
+                  </span>
+                )}
+                <span className={styles.roomCaption}>
+                  Your room {area && photo ? <span>· area {fmt(area.width)} × {fmt(area.length)} m</span> : <span>· your own photo</span>}
+                </span>
+              </button>
+            </li>
           </ul>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => onPhotoChosen(e.target.files?.[0])}
+          />
         </nav>
       )}
 
+      <div className={styles.viewerArea}>
+      {isYourRoom && photo && (
+        <div className={styles.placeBar}>
+          {mode === "corners" ? (
+            <>
+              <p className={styles.placeHint}>
+                Drag the 4 corners onto a floor area you know the size of: a rug, the tiles, or the floor between two walls.
+                To follow a wall corner or an alcove, drag a <strong>+</strong> on an edge to add a point.
+              </p>
+              <div className={styles.placeFields}>
+                <label>
+                  Width <small>(left to right)</small>
+                  <span>
+                    <input
+                      inputMode="decimal"
+                      value={areaInput.width}
+                      onChange={(e) => setAreaInput((a) => ({ ...a, width: e.target.value }))}
+                      aria-invalid={!areaWidth}
+                    />
+                    m
+                  </span>
+                </label>
+                <label>
+                  Length <small>(front to back)</small>
+                  <span>
+                    <input
+                      inputMode="decimal"
+                      value={areaInput.length}
+                      onChange={(e) => setAreaInput((a) => ({ ...a, length: e.target.value }))}
+                      aria-invalid={!areaLength}
+                    />
+                    m
+                  </span>
+                </label>
+                <button type="button" className={styles.placeDone} onClick={() => setMode("view")} disabled={!area || !quadOk}>
+                  Lay carpet
+                </button>
+              </div>
+              {(!area || !quadOk) && (
+                <p className={styles.placeError} role="alert">
+                  {!quadOk ? "The outline crosses itself. Drag the points back so the edges don't cross." : "Enter a width and length between 0.3 and 50 metres."}
+                </p>
+              )}
+            </>
+          ) : mode === "erase" ? (
+            <>
+              <p className={styles.placeHint}>
+                Paint over furniture that stands on the carpet, like table legs or a sofa, to bring it back in front.
+              </p>
+              <div className={styles.brushTools}>
+                <div className={styles.segmented} role="group" aria-label="Brush">
+                  <button type="button" aria-pressed={!restore} onClick={() => setRestore(false)}>
+                    Erase carpet
+                  </button>
+                  <button type="button" aria-pressed={restore} onClick={() => setRestore(true)}>
+                    Restore carpet
+                  </button>
+                </div>
+                <div className={styles.segmented} role="group" aria-label="Brush size">
+                  {BRUSH_SIZES.map((b) => (
+                    <button key={b.size} type="button" aria-pressed={brushSize === b.size} aria-label={`${b.name} brush`} title={`${b.name} brush`} onClick={() => setBrushSize(b.size)}>
+                      <span className={styles.sizeDot} style={{ width: 6 + b.size / 6, height: 6 + b.size / 6 }} />
+                    </button>
+                  ))}
+                </div>
+                <button type="button" className={styles.placeLink} onClick={undoStroke} disabled={!undoCount}>
+                  Undo
+                </button>
+                <button type="button" className={styles.placeLink} onClick={clearBrush}>
+                  Clear all
+                </button>
+                <button type="button" className={styles.placeDone} onClick={() => setMode("view")}>
+                  Done
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className={styles.placeSummary}>
+              <p>
+                <strong>Your room</strong> · carpet area {fmt(area!.width)} × {fmt(area!.length)} m
+              </p>
+              <div>
+                <button type="button" className={styles.placeLink} onClick={() => setMode("corners")}>
+                  Adjust corners
+                </button>
+                <button type="button" className={styles.placeLink} onClick={() => setMode("erase")}>
+                  Erase furniture
+                </button>
+                <button type="button" className={styles.placeLink} onClick={() => fileInput.current?.click()} disabled={photoBusy}>
+                  New photo
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       <div
         ref={viewer}
         className={`${styles.viewer} ${zoom > 1 ? styles.viewerZoomed : ""}`}
@@ -254,7 +516,34 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
           <p className={styles.error} role="alert">
             {error}
           </p>
-        ) : current ? (
+        ) : isYourRoom && photo && mask ? (
+          tex ? (
+            <YourRoomStage
+              photo={photo}
+              quad={quad}
+              onQuad={setQuad}
+              bends={bends}
+              onBends={setBends}
+              area={area}
+              tex={tex}
+              mode={mode}
+              mask={mask!}
+              maskVersion={maskVersion}
+              brush={{ size: brushSize, restore }}
+              onStroke={onStroke}
+              box={box}
+              zoom={zoom}
+              label={label}
+              onThumb={(c) =>
+                c.toBlob((b) => b && setYourThumb(URL.createObjectURL(b)), "image/jpeg", 0.85)
+              }
+            />
+          ) : (
+            <p className={styles.loading} role="status">
+              Laying the carpet…
+            </p>
+          )
+        ) : current && room ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={current.full}
@@ -274,6 +563,7 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
           </p>
         )}
       </div>
+      </div>
     </div>
   );
 }
@@ -286,14 +576,6 @@ function toUrl(canvas: HTMLCanvasElement, type: string, quality: number): Promis
   );
 }
 
-function CloseCircleIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-      <circle cx="11" cy="11" r="10" />
-      <path d="M8 8l6 6M14 8l-6 6" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function MenuIcon() {
   return (
@@ -320,6 +602,15 @@ function ShareIcon() {
       <circle cx="6" cy="13" r="3" />
       <circle cx="19.5" cy="20.5" r="3" />
       <path d="M8.7 11.5l8.1-4.5M8.7 14.5l8.1 4.5" />
+    </svg>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+      <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.4-2h7l1.4 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z" strokeLinejoin="round" />
+      <circle cx="12" cy="13" r="3.6" />
     </svg>
   );
 }

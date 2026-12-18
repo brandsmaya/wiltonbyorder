@@ -27,32 +27,11 @@
   overflow-y: auto;
 }
 
-.exit {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  height: 48px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 6px;
-  background: #646464;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  color: #ffffff;
-  cursor: pointer;
-}
-
-.exit:hover {
-  background: #4f4f4f;
-}
-
 .metre {
   width: 320px;
   max-width: 100%;
   aspect-ratio: 1;
-  margin-top: 32px;
+  margin-top: 16px;
   background-color: #eeeeee;
   background-repeat: repeat;
   background-position: top left;
@@ -149,7 +128,6 @@
 }
 
 .tool:focus-visible,
-.exit:focus-visible,
 .roomButton:focus-visible {
   outline: 3px solid rgba(217, 149, 94, 0.5);
   outline-offset: 2px;
@@ -208,8 +186,18 @@
 }
 
 /* ---------- Large view ---------- */
-.viewer {
+.viewerArea {
   grid-area: viewer;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.viewer {
+  flex: 1;
+  min-height: 0;
   position: relative;
   display: flex;
   padding: 40px;
@@ -329,4 +317,387 @@
 .roomCaption span {
   font-weight: 400;
   color: var(--color-muted);
+}
+
+/* ---------- Your room ---------- */
+.yourRoomEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  aspect-ratio: 4 / 3;
+  border: 2px dashed #d8c3ae;
+  border-radius: 4px;
+  background: #fbf6f1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #a0612c;
+}
+
+.roomButton:disabled {
+  cursor: progress;
+}
+
+.placeBar {
+  padding: 14px 40px 0;
+}
+
+.placeHint {
+  font-size: 14px;
+  color: #555555;
+}
+
+.placeFields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 20px;
+  margin-top: 10px;
+}
+
+.placeFields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c2840;
+}
+
+.placeFields small {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.placeFields label span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  color: #555555;
+}
+
+.placeFields input {
+  width: 84px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #c9c9c9;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.placeFields input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.placeDone {
+  height: 38px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.placeDone:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.placeDone:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.placeError {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-error);
+}
+
+.placeSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-size: 14px;
+  color: #555555;
+}
+
+.placeSummary strong {
+  color: #1c2840;
+}
+
+.placeSummary div {
+  display: flex;
+  gap: 18px;
+}
+
+.placeLink {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-accent-hover);
+  cursor: pointer;
+}
+
+.placeLink:disabled {
+  opacity: 0.5;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  margin: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.stageCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stageOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.quadShadow,
+.quadLine,
+.quadLineBad {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.quadShadow {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 4;
+}
+
+.quadLine {
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 8 6;
+}
+
+.quadLineBad {
+  stroke: #ff6b5e;
+  stroke-width: 2.5;
+}
+
+/* 44 px touch target around a small dot */
+.handle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handleActive {
+  cursor: grabbing;
+}
+
+.handleDot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.handle:focus-visible .handleDot,
+.handleActive .handleDot {
+  box-shadow: 0 0 0 5px rgba(217, 149, 94, 0.45), 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.handleLabel {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  transform: translate(-50%, -100%);
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(30, 30, 30, 0.75);
+  font-size: 11px;
+  white-space: nowrap;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .placeBar {
+    padding: 12px 16px 0;
+  }
+}
+
+/* ---------- Furniture brush ---------- */
+.brushTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 10px;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid #c9c9c9;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented button {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #c9c9c9;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 14px;
+  color: #555555;
+  cursor: pointer;
+}
+
+.segmented button:first-child {
+  border-left: 0;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.sizeDot {
+  display: inline-block;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.paintLayer {
+  position: absolute;
+  inset: 0;
+  cursor: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.brushRing {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  background: rgba(217, 149, 94, 0.25);
+  pointer-events: none;
+}
+
+.brushRestore {
+  background: rgba(14, 124, 134, 0.25);
+  border-style: dashed;
+}
+
+/* ---------- Shape points ---------- */
+.addHandle {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: copy;
+  touch-action: none;
+}
+
+.addHandle span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  color: #a0612c;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.addHandle:hover span,
+.addHandle:focus-visible span {
+  background: #ffffff;
+  transform: scale(1.15);
+}
+
+.bend {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.bendHandle {
+  left: 0;
+  top: 0;
+}
+
+.bendHandle .handleDot {
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border-width: 2.5px;
+}
+
+.bendRemove {
+  position: absolute;
+  left: 12px;
+  top: -34px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(30, 30, 30, 0.8);
+  font-size: 18px;
+  line-height: 26px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.bendRemove:hover {
+  background: var(--color-error);
 }

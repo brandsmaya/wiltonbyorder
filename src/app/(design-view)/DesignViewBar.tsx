@@ -6,6 +6,9 @@ import { logout } from "@/lib/auth-actions";
 import { backUrlFor } from "@/lib/collection-return";
 import styles from "./designView.module.css";
 
+/** Fired on window when Back is pressed; call preventDefault() to handle it yourself. */
+export const DESIGN_VIEW_BACK = "designview:back";
+
 export default function DesignViewBar({ accountInfo }: { accountInfo: React.ReactNode }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -26,6 +29,9 @@ export default function DesignViewBar({ accountInfo }: { accountInfo: React.Reac
   }, [open]);
 
   function goBack() {
+    // A view on top of the design (e.g. Interior View) can take Back to close itself.
+    const ev = new Event(DESIGN_VIEW_BACK, { cancelable: true });
+    if (!window.dispatchEvent(ev)) return;
     // Back to the list (filter, search, page) this design was opened from.
     router.push(backUrlFor(window.location.pathname));
   }

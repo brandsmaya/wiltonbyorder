@@ -94,6 +94,23 @@ function sample(level: Texture["levels"][number], u: number, v: number, out: Flo
 }
 
 /**
+ * Colour of the carpet at texture position (u, v) in level-0 pixels, blending
+ * the two mip levels around `lod` (log2 of texture pixels per screen pixel).
+ */
+export function sampleTexture(tex: Texture, u: number, v: number, lod: number, out: Float32Array, tmp: Float32Array) {
+  const maxLevel = tex.levels.length - 1;
+  const l = Math.min(maxLevel, Math.max(0, lod));
+  const l0 = Math.floor(l), l1 = Math.min(maxLevel, l0 + 1), t = l - l0;
+  const base = tex.levels[0], a = tex.levels[l0];
+  sample(a, (u * a.w) / base.w, (v * a.h) / base.h, out);
+  if (t > 0.01 && l1 !== l0) {
+    const b = tex.levels[l1];
+    sample(b, (u * b.w) / base.w, (v * b.h) / base.h, tmp);
+    for (let c = 0; c < 3; c++) out[c] += (tmp[c] - out[c]) * t;
+  }
+}
+
+/**
  * Renders the room at `outWidth` pixels wide onto a new canvas.
  * `roomImg` must be the loaded room photo.
  */

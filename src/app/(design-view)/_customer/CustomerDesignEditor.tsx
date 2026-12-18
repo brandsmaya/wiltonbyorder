@@ -14,6 +14,7 @@ import {
 } from "../../(admin)/collection/_shared/designClient";
 import { ColorPicker } from "../../(admin)/collection/_shared/DesignParts";
 import InteriorView from "./interior/InteriorView";
+import { DESIGN_VIEW_BACK } from "../DesignViewBar";
 import styles from "../designView.module.css";
 
 export type EditableDesign = {
@@ -76,6 +77,17 @@ export default function CustomerDesignEditor({ mode, design, colors, extraColors
   const [message, setMessage] = useState<Message>(notice ? { kind: "success", text: notice } : null);
   const [sampleMessage, setSampleMessage] = useState<Message>(null);
   const [interior, setInterior] = useState(false);
+
+  // While Interior View is open, Back returns to the design (with its colours) instead of the list.
+  useEffect(() => {
+    if (!interior) return;
+    const onBack = (e: Event) => {
+      e.preventDefault();
+      setInterior(false);
+    };
+    window.addEventListener(DESIGN_VIEW_BACK, onBack);
+    return () => window.removeEventListener(DESIGN_VIEW_BACK, onBack);
+  }, [interior]);
   const sampleRef_ = useRef<HTMLDivElement>(null);
 
   // Load the original file so it can be recoloured in the browser.
@@ -262,7 +274,6 @@ export default function CustomerDesignEditor({ mode, design, colors, extraColors
           .map((s) => colorById.get(matches[s]))
           .filter((c): c is ColorOption => !!c)
           .map((c) => ({ hex: c.hex, name: c.name, code: c.code }))}
-        onExit={() => setInterior(false)}
       />
     );
   }
