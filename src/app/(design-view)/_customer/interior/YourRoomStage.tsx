@@ -31,6 +31,10 @@ type Props = {
   bends: Bends;
   onBends: (b: Bends) => void;
   area: Area | null;
+  /** The design's direction on the floor, in degrees. */
+  angle: number;
+  /** Something outside is changing continuously (the direction slider): draw quickly. */
+  live?: boolean;
   tex: Texture;
   mode: StageMode;
   /** Furniture mask (painted areas show the photo in front of the carpet). */
@@ -50,7 +54,7 @@ type Props = {
 
 /** The customer's photo with the carpet on the marked floor, draggable corners and the furniture brush. */
 export default function YourRoomStage(props: Props) {
-  const { photo, quad, onQuad, bends, onBends, area, tex, mode, mask, maskVersion, brush, onStroke, box, zoom, label, onThumb } = props;
+  const { photo, quad, onQuad, bends, onBends, area, angle, live = false, tex, mode, mask, maskVersion, brush, onStroke, box, zoom, label, onThumb } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const carpetRef = useRef<HTMLCanvasElement | null>(null);
@@ -105,7 +109,7 @@ export default function YourRoomStage(props: Props) {
 
   function makeThumb() {
     if (!area || !valid) return;
-    const thumb = renderPhotoRoom(photo, quad, bends, area, tex, 420);
+    const thumb = renderPhotoRoom(photo, quad, bends, area, tex, 420, angle);
     if (!thumb) return;
     drawFurniture(thumb.getContext("2d")!, thumb.width, thumb.height, photo, mask);
     onThumbRef.current(thumb);
@@ -116,23 +120,24 @@ export default function YourRoomStage(props: Props) {
   });
 
   // Redraw the carpet when the corners or size change: quickly while dragging, sharp when let go.
+  const fast = dragging !== null || live;
   useEffect(() => {
     let cancelled = false;
     const run = () => {
       if (cancelled) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const target = dragging !== null ? Math.min(900, cssW) : Math.min(1800, Math.max(cssW * dpr, 900));
-      carpetRef.current = (area && renderPhotoRoom(photo, quad, bends, area, tex, target)) ?? photoOnly(photo, target);
+      const target = fast ? Math.min(900, cssW) : Math.min(1800, Math.max(cssW * dpr, 900));
+      carpetRef.current = (area && renderPhotoRoom(photo, quad, bends, area, tex, target, angle)) ?? photoOnly(photo, target);
       composeRef.current();
-      if (dragging === null) makeThumbRef.current();
+      if (!fast) makeThumbRef.current();
     };
-    const id = dragging !== null ? requestAnimationFrame(run) : window.setTimeout(run, 60);
+    const id = fast ? requestAnimationFrame(run) : window.setTimeout(run, 60);
     return () => {
       cancelled = true;
-      if (dragging !== null) cancelAnimationFrame(id);
+      if (fast) cancelAnimationFrame(id);
       else clearTimeout(id);
     };
-  }, [photo, quad, bends, area, tex, dragging, cssW, valid]);
+  }, [photo, quad, bends, area, angle, tex, fast, cssW, valid]);
 
   // The mask changed from outside (undo, clear) or the mode changed: just recompose.
   useEffect(() => {

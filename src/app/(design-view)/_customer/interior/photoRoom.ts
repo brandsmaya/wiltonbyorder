@@ -147,6 +147,8 @@ export function renderPhotoRoom(
   area: Area,
   tex: Texture,
   outWidth: number,
+  /** Turns the design on the floor, in degrees (clockwise seen from above). */
+  angle = 0,
 ): HTMLCanvasElement | null {
   const W = Math.max(1, Math.round(Math.min(outWidth, photo.width)));
   const H = Math.max(1, Math.round((photo.height * W) / photo.width));
@@ -224,6 +226,10 @@ export function renderPhotoRoom(
 
   const c = new Float32Array(3), tmp = new Float32Array(3);
   const ppm = tex.pxPerMetre;
+  // The design is turned about the middle of the marked area.
+  const rad = (angle * Math.PI) / 180;
+  const cosA = Math.cos(rad), sinA = Math.sin(rad);
+  const midX = Wm / 2, midY = L / 2;
   for (let y = y0; y <= y1; y++) {
     const py = y + 0.5;
     for (let x = x0; x <= x1; x++) {
@@ -240,7 +246,10 @@ export function renderPhotoRoom(
       const alpha = cpx[i + 3] / 255; // coverage of the outline (smooth edges)
 
       const rho = Math.max(Math.hypot(dXdx, dYdx), Math.hypot(dXdy, dYdy)) * ppm;
-      sampleTexture(tex, X * ppm, (L - Y) * ppm, Math.log2(Math.max(rho, 1e-6)), c, tmp);
+      const dx = X - midX, dy = Y - midY;
+      const Xr = midX + cosA * dx - sinA * dy, Yr = midY + sinA * dx + cosA * dy;
+      // (Turning doesn't change the texture footprint, so rho stays the same.)
+      sampleTexture(tex, Xr * ppm, (L - Yr) * ppm, Math.log2(Math.max(rho, 1e-6)), c, tmp);
 
       const lum = 0.299 * lpx[i] + 0.587 * lpx[i + 1] + 0.114 * lpx[i + 2];
       const ratio = Math.min(1.35, Math.max(0.5, lum / avgLum));

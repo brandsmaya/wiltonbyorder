@@ -701,3 +701,68 @@
 .bendRemove:hover {
   background: var(--color-error);
 }
+
+/* ---------- Design direction ---------- */
+.direction {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+}
+
+.directionLabel {
+  margin-right: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c2840;
+}
+
+.turnButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #c9c9c9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #555555;
+  cursor: pointer;
+}
+
+.turnButton:hover {
+  border-color: var(--color-accent);
+  color: #a0612c;
+}
+
+.turnButton:focus-visible {
+  outline: 3px solid rgba(217, 149, 94, 0.5);
+  outline-offset: 2px;
+}
+
+.turnSlider {
+  flex: 0 1 160px;
+  min-width: 80px;
+  accent-color: var(--color-accent);
+  touch-action: pan-y;
+}
+
+.turnValue {
+  display: inline-block;
+  min-width: 36px;
+  margin-left: 4px;
+  font-weight: 400;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #555555;
+}
+
+.turnControls {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}

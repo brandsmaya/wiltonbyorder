@@ -72,6 +72,12 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [quad, setQuad] = useState<Quad>(defaultQuad);
   const [bends, setBends] = useState<Bends>(noBends);
+  // The design's direction on the floor: quarter turns plus a fine turn of up to ±45°.
+  const [quarter, setQuarter] = useState(0);
+  const [fineTurn, setFineTurn] = useState(0);
+  const [turning, setTurning] = useState(false);
+  const angle = quarter * 90 + fineTurn;
+  const angleLabel = `${((Math.round(angle) % 360) + 360) % 360}°`;
   const [areaInput, setAreaInput] = useState({ width: "2", length: "3" });
   const [mode, setMode] = useState<StageMode>("corners");
   // Furniture brush: painted areas show the photo in front of the carpet.
@@ -103,6 +109,8 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
       setMaskVersion(0);
       setQuad(defaultQuad());
       setBends(noBends());
+      setQuarter(0);
+      setFineTurn(0);
       setMode("corners");
       setRoomId(YOUR_ROOM);
       setZoom(1);
@@ -163,7 +171,7 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
     if (!a) throw new Error("not ready");
     let canvas: HTMLCanvasElement | null = null;
     if (isYourRoom) {
-      canvas = photo && area ? renderPhotoRoom(photo, quad, bends, area, a.tex, photo.width) : null;
+      canvas = photo && area ? renderPhotoRoom(photo, quad, bends, area, a.tex, photo.width, angle) : null;
       if (canvas && photo) drawFurniture(canvas.getContext("2d")!, canvas.width, canvas.height, photo, mask);
     } else if (room) {
       canvas = renderRoom(room, a.rooms.get(room.id)!, a.tex, room.width);
@@ -495,6 +503,63 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
               </div>
             </div>
           )}
+          {mode !== "erase" && area && quadOk && (
+            <div className={styles.direction} role="group" aria-label="Design direction">
+              <span className={styles.directionLabel}>
+                Design direction{" "}
+                <output className={styles.turnValue} aria-live="polite">
+                  {angleLabel}
+                </output>
+              </span>
+              <span className={styles.turnControls}>
+                <button
+                  type="button"
+                  className={styles.turnButton}
+                  aria-label="Turn the design 90° anticlockwise"
+                  title="Turn 90° anticlockwise"
+                  onClick={() => setQuarter((q) => (q + 3) % 4)}
+                >
+                  <TurnIcon flip />
+                </button>
+                <input
+                  type="range"
+                  className={styles.turnSlider}
+                  min={-45}
+                  max={45}
+                  step={1}
+                  value={fineTurn}
+                  aria-label="Fine turn"
+                  aria-valuetext={angleLabel}
+                  onChange={(e) => setFineTurn(Number(e.target.value))}
+                  onPointerDown={() => setTurning(true)}
+                  onPointerUp={() => setTurning(false)}
+                  onPointerCancel={() => setTurning(false)}
+                  onBlur={() => setTurning(false)}
+                />
+                <button
+                  type="button"
+                  className={styles.turnButton}
+                  aria-label="Turn the design 90° clockwise"
+                  title="Turn 90° clockwise"
+                  onClick={() => setQuarter((q) => (q + 1) % 4)}
+                >
+                  <TurnIcon />
+                </button>
+                {angle !== 0 && (
+                  <button
+                    type="button"
+                    className={styles.placeLink}
+                    onClick={() => {
+                      setQuarter(0);
+                      setFineTurn(0);
+                    }}
+                  >
+                    Reset
+                  </button>
+                )}
+              </span>
+            </div>
+          )}
         </div>
       )}
       <div
@@ -524,6 +589,8 @@ export default function InteriorView({ tileUrl, fileType, tileWidth, tileHeight,
               onQuad={setQuad}
               bends={bends}
               onBends={setBends}
+              angle={angle}
+              live={turning}
               area={area}
               tex={tex}
               mode={mode}
@@ -602,6 +669,26 @@ function ShareIcon() {
       <circle cx="6" cy="13" r="3" />
       <circle cx="19.5" cy="20.5" r="3" />
       <path d="M8.7 11.5l8.1-4.5M8.7 14.5l8.1 4.5" />
+    </svg>
+  );
+}
+
+function TurnIcon({ flip = false }: { flip?: boolean }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={flip ? { transform: "scaleX(-1)" } : undefined}
+    >
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4v5h-5" />
     </svg>
   );
 }
